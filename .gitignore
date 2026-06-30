@@ -1,0 +1,10 @@
+# Exclure les binaires et fichiers de build de compilation
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+
+# Exclure les fichiers de configuration de l'IDE et de l'utilisateur
+.vs/
+*.user
+*.suo
