@@ -122,6 +122,41 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Style pour le bouton Sauvegarder (Gris/Bleu industriel) -->
+        <Style x:Key="SaveButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="#2D2D35"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}" 
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#42424E"/>
+                                <Setter Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#42424E" BlurRadius="12" ShadowDepth="0" Opacity="0.3"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1C1C21"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Background" Value="#1A1A1E"/>
+                                <Setter Property="Foreground" Value="#4E4E54"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -336,6 +371,13 @@
                 <Button Content="Appliquer le Filtre" 
                         Command="{Binding ApplyFilterCommand}" 
                         Style="{StaticResource FilterButtonStyle}"
+                        Width="240"
+                        Margin="0,0,16,0"/>
+
+                <!-- Sauvegarder image bouton -->
+                <Button Content="💾  Sauvegarder Image" 
+                        Command="{Binding SaveImageCommand}" 
+                        Style="{StaticResource SaveButtonStyle}"
                         Width="240"/>
             </StackPanel>
 

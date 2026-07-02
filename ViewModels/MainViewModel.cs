@@ -30,6 +30,7 @@ namespace LogicielAcquisitionImage.ViewModels
 
             StartCommand = new RelayCommand(_ => ToggleCamera());
             ApplyFilterCommand = new RelayCommand(_ => ApplyFilter(), _ => CanApplyFilter());
+            SaveImageCommand = new RelayCommand(_ => SaveCapture(), _ => CanSaveCapture());
 
             _cameraService.OnFrameCaptured += CameraService_OnFrameCaptured;
             _cameraService.OnErrorOccurred += CameraService_OnErrorOccurred;
@@ -37,6 +38,7 @@ namespace LogicielAcquisitionImage.ViewModels
 
         public ICommand StartCommand { get; }
         public ICommand ApplyFilterCommand { get; }
+        public ICommand SaveImageCommand { get; }
 
         public BitmapSource? RawFrame
         {
@@ -79,6 +81,54 @@ namespace LogicielAcquisitionImage.ViewModels
                     OnPropertyChanged();
                 }
             }
+        }
+
+        private void SaveCapture()
+        {
+            Mat? rawClone = null;
+            lock (_frameLock)
+            {
+                if (_latestRawFrame != null && !_latestRawFrame.IsDisposed && !_latestRawFrame.Empty())
+                {
+                    rawClone = _latestRawFrame.Clone();
+                }
+            }
+
+            if (rawClone == null)
+            {
+                StatusMessage = "Aucune image disponible pour la sauvegarde.";
+                return;
+            }
+
+            try
+            {
+                string directoryPath = @"C:\Users\Lazarus\Downloads\source\images";
+                if (!System.IO.Directory.Exists(directoryPath))
+                {
+                    System.IO.Directory.CreateDirectory(directoryPath);
+                }
+
+                string fileName = $"capture_{DateTime.Now:yyyyMMdd_HHmmss}.png";
+                string filePath = System.IO.Path.Combine(directoryPath, fileName);
+
+                // Sauvegarder l'image brute sur le disque via OpenCV
+                Cv2.ImWrite(filePath, rawClone);
+
+                StatusMessage = $"Image sauvegardée : {fileName}";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Erreur lors de la sauvegarde : {ex.Message}";
+            }
+            finally
+            {
+                rawClone?.Dispose();
+            }
+        }
+
+        private bool CanSaveCapture()
+        {
+            return RawFrame != null;
         }
 
         private void ToggleCamera()
